@@ -14,8 +14,10 @@ jobs:
       - name: Unzip mod
         run: |
           unzip -o skeletonplus-1.21.11.zip
-          if [ ! -f gradlew ] && [ -d skeletonplus-1.21.11 ]; then
-            cp -rf skeletonplus-1.21.11/. .
+          SRC_DIR=$(find . -maxdepth 3 -type d -name "src" | head -n 1)
+          if [ -n "$SRC_DIR" ] && [ "$SRC_DIR" != "./src" ]; then
+            MOD_ROOT=$(dirname "$SRC_DIR")
+            cp -rf "$MOD_ROOT"/. .
           fi
 
       - name: Set up JDK 21
@@ -35,3 +37,4 @@ jobs:
         with:
           name: skeletonplus-mod
           path: build/libs/*.jar
+
