@@ -1,0 +1,37 @@
+name: Build Mod
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip mod
+        run: |
+          unzip -o skeletonplus-1.21.11.zip
+          if [ ! -f gradlew ] && [ -d skeletonplus-1.21.11 ]; then
+            cp -rf skeletonplus-1.21.11/. .
+          fi
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew || true
+
+      - name: Build with Gradle
+        run: gradle build --no-daemon || ./gradlew build --no-daemon
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: skeletonplus-mod
+          path: build/libs/*.jar
